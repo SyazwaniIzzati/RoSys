@@ -123,6 +123,13 @@ Route::middleware('auth')->group(function () {
         ->middleware('verified')
         ->name('checkout.place-order');
 
+    Route::get('/checkout/confirmation/{orderId}', [
+        CheckoutController::class,
+        'confirmation',
+    ])
+        ->middleware('verified')
+        ->name('checkout.confirmation');
+
     // =========================
     // Admin Customisation
     // =========================

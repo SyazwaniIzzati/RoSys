@@ -1,0 +1,413 @@
+/* ===== RoSys – Order Confirmation ===== */
+.oc-page {
+    --oc-olive: #a3b53b;
+    --oc-olive-soft: rgba(163, 181, 59, 0.14);
+    --oc-brown: #9c7a5b;
+    --oc-brown-dark: #826346;
+    --oc-cream: #fdf6f0;
+    --oc-peach: #fff3e6;
+    --oc-border: #eee4da;
+    --oc-text: #3b3530;
+    --oc-muted: #8a817a;
+
+    --oc-pull-up: -56px; /* increase/decrease to move the page up or down */
+
+    max-width: 1000px;
+    margin: var(--oc-pull-up) auto 0;
+    padding: 0 20px 48px;
+    color: var(--oc-text);
+    font-family: inherit;
+}
+
+/* ---------- Header ---------- */
+.oc-header {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 22px;
+}
+
+.oc-check {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--oc-olive);
+    box-shadow: 0 0 0 8px var(--oc-olive-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: oc-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes oc-pop {
+    from { transform: scale(0.4); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+
+.oc-header h1 {
+    margin: 0 0 4px;
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: var(--oc-text);
+}
+
+.oc-sub {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+    color: var(--oc-muted);
+}
+
+.oc-meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px 18px;
+    padding: 7px 18px;
+    background: #fff;
+    border: 1px solid var(--oc-border);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--oc-muted);
+}
+
+.oc-meta strong { color: var(--oc-text); font-weight: 600; }
+
+.oc-pill {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #fff4d6;
+    color: #a2740c;
+}
+
+/* ---------- Progress steps ---------- */
+.oc-steps {
+    display: flex;
+    max-width: 720px;
+    margin: 0 auto 24px;
+    padding: 0;
+    list-style: none;
+}
+
+.oc-step {
+    flex: 1;
+    position: relative;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--oc-muted);
+}
+
+.oc-step::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: -50%;
+    width: 100%;
+    height: 2px;
+    background: var(--oc-border);
+    z-index: 0;
+}
+
+.oc-step:first-child::before { display: none; }
+
+.oc-dot {
+    position: relative;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--oc-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--oc-muted);
+}
+
+.oc-step.is-done,
+.oc-step.is-active { color: var(--oc-text); font-weight: 600; }
+
+.oc-step.is-done::before,
+.oc-step.is-active::before { background: var(--oc-olive); }
+
+.oc-step.is-done .oc-dot {
+    background: var(--oc-olive);
+    border-color: var(--oc-olive);
+    color: #fff;
+}
+
+.oc-step.is-active .oc-dot {
+    border-color: var(--oc-olive);
+    color: var(--oc-olive);
+    box-shadow: 0 0 0 4px var(--oc-olive-soft);
+}
+
+/* ---------- Notice banner ---------- */
+.oc-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 760px;
+    margin: 0 auto 22px;
+    padding: 12px 18px;
+    background: #eaf6e4;
+    border: 1px solid #cfe8c5;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #3d5a35;
+}
+
+.oc-banner-icon {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: #5f9a52;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ---------- Layout & cards ---------- */
+.oc-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.oc-card {
+    background: #fff;
+    border: 1px solid var(--oc-border);
+    border-radius: 16px;
+    padding: 26px 28px;
+    box-shadow: 0 6px 24px rgba(120, 90, 60, 0.06);
+}
+
+.oc-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.oc-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.oc-card-title svg { color: var(--oc-brown); }
+
+.oc-order-badge {
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: var(--oc-brown);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* ---------- Items ---------- */
+.oc-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+}
+
+.oc-item + .oc-item { border-top: 1px dashed var(--oc-border); }
+
+.oc-item img,
+.oc-item-placeholder {
+    flex: 0 0 auto;
+    width: 68px;
+    height: 68px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #f5ede6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+}
+
+.oc-item-info { flex: 1; min-width: 0; }
+
+.oc-item-name {
+    display: block;
+    margin-bottom: 3px;
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.oc-item-qty { font-size: 13px; color: var(--oc-muted); }
+
+.oc-item-price { font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+/* ---------- Delivery info ---------- */
+.oc-section-label {
+    margin: 22px 0 14px;
+    padding-top: 22px;
+    border-top: 1px solid var(--oc-border);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--oc-muted);
+}
+
+.oc-info {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 12px 12px;
+    margin: 0;
+    font-size: 14px;
+}
+
+.oc-info dt { color: var(--oc-muted); }
+.oc-info dd { margin: 0; font-weight: 500; line-height: 1.5; }
+
+/* ---------- Payment summary ---------- */
+.oc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 14.5px;
+}
+
+.oc-row .oc-label { color: var(--oc-muted); }
+
+.oc-row small {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--oc-muted);
+}
+
+.oc-total {
+    margin: 18px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--oc-text);
+}
+
+.oc-total .oc-label { color: var(--oc-text); font-weight: 600; }
+
+.oc-total .oc-amount {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+/* Payment info box (COD + QR) */
+.oc-pay-box {
+    margin-top: 22px;
+    padding: 18px 18px 6px;
+    border-radius: 12px;
+    background: var(--oc-peach);
+    border: 1px solid #e6cfb6;
+}
+
+.oc-pay-box.is-paid {
+    background: #f4f9ec;
+    border-color: #d8e6bb;
+}
+
+.oc-pay-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.oc-pay-title { font-size: 14px; font-weight: 600; }
+.oc-pay-sub { margin-top: 2px; font-size: 11.5px; color: var(--oc-muted); }
+
+.oc-pay-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--oc-olive);
+    color: #fff;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.oc-pay-box .oc-row strong { font-size: 15px; }
+
+.oc-note {
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--oc-cream);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--oc-muted);
+}
+
+/* ---------- Button ---------- */
+.oc-footer { margin-top: 36px; text-align: center; }
+
+.oc-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 38px;
+    border-radius: 999px;
+    background: var(--oc-brown);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    text-decoration: none;
+    box-shadow: 0 8px 18px rgba(156, 122, 91, 0.28);
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.oc-button span { transition: transform 0.2s; }
+
+.oc-button:hover {
+    background: var(--oc-brown-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px rgba(156, 122, 91, 0.32);
+}
+
+.oc-button:hover span { transform: translateX(4px); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 820px) {
+    .oc-page { --oc-pull-up: -24px; }
+    .oc-grid { grid-template-columns: 1fr; }
+    .oc-header h1 { font-size: 30px; }
+    .oc-card { padding: 22px 20px; }
+}
+
+@media (max-width: 520px) {
+    .oc-info { grid-template-columns: 1fr; gap: 2px; }
+    .oc-info dd { margin-bottom: 10px; }
+    .oc-step { font-size: 11px; }
+    .oc-meta { border-radius: 16px; }
+}
