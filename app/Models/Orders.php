@@ -9,23 +9,38 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Orders extends Model
 {
     protected $table = 'orders';
+
     protected $primaryKey = 'order_id';
-    protected $fillable =[
+
+    protected $fillable = [
         'user_id',
         'order_date',
         'order_status',
         'total_amount',
-        'remarks'
+        'remarks',
+        'payment_method',
+        'payment_status',
+        'delivery_address',
+        'delivery_phone',
+        'delivery_postcode',
+        'delivery_fee',
+        'deposit_amount',
+        'paid_amount',
+        'balance_amount',
     ];
 
     protected $casts = [
         'order_date' => 'datetime',
         'total_amount' => 'decimal:2',
+        'deposit_amount' => 'decimal:2',
+        'paid_amount' => 'decimal:2',
+        'balance_amount' => 'decimal:2',
+        'delivery_fee' => 'decimal:2',
     ];
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
 
     public function orderItems(): HasMany
@@ -33,7 +48,16 @@ class Orders extends Model
         return $this->hasMany(
             OrderItem::class,
             'order_id',
-            'order id'
+            'order_id'
+        );
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(
+            Payment::class,
+            'order_id',
+            'order_id'
         );
     }
 }

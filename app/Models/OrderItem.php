@@ -4,15 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class OrderItem extends Model
 {
     protected $table = 'order_items';
+
     protected $primaryKey = 'order_item_id';
+
     protected $fillable = [
         'order_id',
         'flower_id',
+        'customisation_id',
         'item_type',
         'quantity',
         'unit_price',
@@ -20,9 +22,19 @@ class OrderItem extends Model
     ];
 
     protected $casts = [
+        'quantity' => 'integer',
         'unit_price' => 'decimal:2',
         'subtotal' => 'decimal:2',
     ];
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(
+            Orders::class,
+            'order_id',
+            'order_id'
+        );
+    }
 
     public function flower(): BelongsTo
     {
@@ -33,12 +45,12 @@ class OrderItem extends Model
         );
     }
 
-    public function bouquetCustomisation(): HasOne
+    public function bouquetCustomisation(): BelongsTo
     {
-        return $this->hasOne(
+        return $this->belongsTo(
             BouquetCustomisation::class,
-            'order_item_id',
-            'order_item_id'
+            'customisation_id',
+            'customisation_id'
         );
     }
 }

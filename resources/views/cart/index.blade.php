@@ -204,6 +204,7 @@
                 </a>
             </section>
 
+
             <aside class="summary-panel">
                 <h2>Order Summary</h2>
 
@@ -222,22 +223,9 @@
                     <span>RM {{ number_format((float) $subtotal, 2) }}</span>
                 </div>
 
-                <p class="summary-note">
-                    Delivery charges, payment method and final order
-                    confirmation will be handled during checkout.
-                </p>
-
-                <button
-                    type="button"
-                    class="cart-primary-button"
-                    disabled
-                    title="Checkout has not been implemented yet">
-                    Make Payment
-                </button>
-
-                <a href="{{ route('flowers.index') }}"
-                    class="cart-secondary-button">
-                    Continue Shopping
+                <a href="{{ route('checkout.index') }}"
+                    class="checkout-button">
+                    Checkout
                 </a>
             </aside>
         </div>

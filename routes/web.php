@@ -7,6 +7,8 @@ use App\Http\Controllers\FlowerController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomisationOptionController;
 use App\Http\Controllers\AiBouquetController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\Admin\PaymentSettingsController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -65,6 +67,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/flowers/{flower}', [FlowerController::class, 'destroy'])
         ->name('admin.flowers.destroy');
 
+    // Admin Settings
+    Route::get('/admin/settings', function () {
+        return view('admin.settings.index');
+    })->name('admin.settings');
+
 
     // =========================
     // Customer
@@ -102,6 +109,19 @@ Route::middleware('auth')->group(function () {
         ->middleware('verified')
         ->name('flowers.category');
 
+    // Checkout page
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->middleware('verified')
+        ->name('checkout.index');
+
+    Route::get('/checkout/delivery-fee', [
+        CheckoutController::class,
+        'deliveryFee'
+    ])->middleware('verified')->name('checkout.delivery-fee');
+
+    Route::post('/checkout/place-order', [CheckoutController::class, 'placeOrder'])
+        ->middleware('verified')
+        ->name('checkout.place-order');
 
     // =========================
     // Admin Customisation
@@ -157,6 +177,20 @@ Route::middleware('auth')->group(function () {
         '/customise/generate-ai',
         [AiBouquetController::class, 'generate']
     )->name('customise.generate-ai');
+
+    // =========================
+    // Admin Payment Settings
+    // =========================
+
+    Route::get('/admin/settings/payment', [
+        PaymentSettingsController::class,
+        'index'
+    ])->name('admin.settings.payment');
+
+    Route::post('/admin/settings/payment', [
+        PaymentSettingsController::class,
+        'update'
+    ])->name('admin.settings.payment.update');
 });
 
 
