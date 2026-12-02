@@ -10,7 +10,7 @@
         ['Flowers',        'admin.flowers',    '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'],
         ['Categories',     'admin.categories', '<path d="M4 6h16M4 12h10M4 18h16"/>'],
         ['Customisation', 'admin.customisation.index', '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 20h3v-3"/>'],
-        ['Stock',          'admin.stock',      '<path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>'],
+        ['Stock', 'admin.stock', '<path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>'],
         ['Users',          'admin.users',      '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.5 2.2 3.5 5"/>'],
         ['Settings',       'admin.settings',   '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'],
     ];
@@ -28,7 +28,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 
-    @vite(['resources/css/admin.css', 'resources/js/app.js', 'resources/css/flowers.css','resources/css/admin-settings.css',])
+    @vite(['resources/css/admin.css', 'resources/js/app.js', 'resources/css/flowers.css','resources/css/admin-settings.css','resources/css/admin-stock.css',])
 </head>
 <body class="admin-body">
 

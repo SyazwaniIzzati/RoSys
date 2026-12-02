@@ -10,6 +10,7 @@ use App\Http\Controllers\AiBouquetController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Admin\PaymentSettingsController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\Admin\StockController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -67,6 +68,9 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/admin/flowers/{flower}', [FlowerController::class, 'destroy'])
         ->name('admin.flowers.destroy');
+
+    Route::get('/stock', [StockController::class, 'index'])
+        ->name('admin.stock');
 
     // Admin Settings
     Route::get('/admin/settings', function () {
