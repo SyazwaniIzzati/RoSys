@@ -2,35 +2,46 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Orders;
+use App\Models\OrderItem;
+use App\Models\Payment;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
     public function index()
     {
-        $orders = DB::table('orders')
-            ->where('user_id', Auth::id())
+        // Get orders belonging to the logged-in customer.
+        $orders = Orders::where('user_id', Auth::id())
             ->orderByDesc('created_at')
             ->get();
 
         $orderIds = $orders->pluck('order_id');
 
-        $orderItems = DB::table('order_items')
+        // Get all order items and their related data.
+        $orderItems = OrderItem::with([
+            'flower',
+            'bouquetCustomisation.items.flower',
+            'bouquetCustomisation.wrappingOption',
+            'bouquetCustomisation.ribbonOption',
+            'bouquetCustomisation.themeColourOption',
+            'bouquetCustomisation.bouquetStyleOption',
+        ])
             ->whereIn('order_id', $orderIds)
             ->get()
             ->groupBy('order_id');
 
-        $payments = DB::table('payments')
-            ->whereIn('order_id', $orderIds)
+        // Get payment records, newest first.
+        $payments = Payment::whereIn('order_id', $orderIds)
             ->orderByDesc('created_at')
             ->get()
             ->groupBy('order_id');
 
-        return view('orders.index', [
-            'orders' => $orders,
-            'orderItems' => $orderItems,
-            'payments' => $payments,
-        ]);
+        // Send the data to the My Orders page.
+        return view('orders.index', compact(
+            'orders',
+            'orderItems',
+            'payments'
+        ));
     }
 }

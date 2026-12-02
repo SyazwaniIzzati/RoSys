@@ -27,7 +27,7 @@
                 <li><a href="{{ url('/dashboard') }}">Dashboard</a></li>
                 <li><a href="{{ url('/flowers') }}">Flowers</a></li>
                 <li><a href="{{ url('/customise') }}">Customise</a></li>
-                <li><a href="{{ url('/orders') }}">Orders</a></li>
+                <li><a href="{{ route('orders.index') }}">Orders</a></li>
             </ul>
 
             <div class="nav-actions">

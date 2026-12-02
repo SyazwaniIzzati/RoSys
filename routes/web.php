@@ -9,6 +9,7 @@ use App\Http\Controllers\CustomisationOptionController;
 use App\Http\Controllers\AiBouquetController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Admin\PaymentSettingsController;
+use App\Http\Controllers\OrderController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -198,6 +199,21 @@ Route::middleware('auth')->group(function () {
         PaymentSettingsController::class,
         'update'
     ])->name('admin.settings.payment.update');
+
+    // =========================
+    // Customer Orders
+    // =========================
+
+    Route::get('/my-orders', [OrderController::class, 'index'])
+        ->middleware('verified')
+        ->name('orders.index');
+
+    Route::post('/my-orders/{orderId}/cancel', [
+        OrderController::class,
+        'cancel',
+    ])
+        ->middleware('verified')
+        ->name('orders.cancel');
 });
 
 
