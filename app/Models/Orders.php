@@ -27,6 +27,11 @@ class Orders extends Model
         'deposit_amount',
         'paid_amount',
         'balance_amount',
+        'cancellation_status',
+        'cancellation_reason',
+        'cancellation_admin_comment',
+        'cancellation_requested_at',
+        'cancellation_decided_at',
     ];
 
     protected $casts = [
@@ -36,6 +41,8 @@ class Orders extends Model
         'paid_amount' => 'decimal:2',
         'balance_amount' => 'decimal:2',
         'delivery_fee' => 'decimal:2',
+        'cancellation_requested_at' => 'datetime',
+        'cancellation_decided_at' => 'datetime',
     ];
 
     public function user(): BelongsTo

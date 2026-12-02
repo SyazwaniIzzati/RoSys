@@ -688,3 +688,159 @@
         flex-direction: column;
     }
 }
+
+/* ===== Admin Bouquet Review ===== */
+
+.admin-bouquet-review {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--or-border, #eadfd5);
+}
+
+.admin-bouquet-review > h4 {
+    margin: 0 0 16px;
+    color: var(--or-text, #3b3530);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.admin-review-image-wrapper {
+    width: 100%;
+    max-width: 360px;
+    margin: 12px 0 20px;
+    overflow: hidden;
+    border: 1px solid var(--or-border, #eadfd5);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.admin-review-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
+}
+
+.review-image-error,
+.review-pending-message,
+.review-instruction {
+    color: var(--or-muted, #8a817a);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.review-pending-message {
+    padding: 14px;
+    border-radius: 8px;
+    background: var(--or-cream, #fdf6f0);
+}
+
+.admin-review-comment,
+.customer-review-comment {
+    margin: 16px 0;
+    padding: 14px 16px;
+    border: 1px solid var(--or-border, #eadfd5);
+    border-radius: 10px;
+    background: var(--or-cream, #fdf6f0);
+}
+
+.admin-review-comment strong,
+.customer-review-comment strong {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--or-text, #3b3530);
+}
+
+.admin-review-comment p,
+.customer-review-comment p {
+    margin: 0;
+    color: var(--or-muted, #6f665e);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.review-status-message {
+    margin: 14px 0;
+    color: var(--or-text, #3b3530);
+    font-weight: 600;
+}
+
+.revision-request-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.revision-request-form label {
+    color: var(--or-text, #3b3530);
+    font-weight: 600;
+}
+
+.revision-request-form textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    border: 1px solid var(--or-border, #eadfd5);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--or-text, #3b3530);
+    font: inherit;
+    resize: vertical;
+}
+
+.revision-request-form textarea:focus {
+    outline: 2px solid #b8a18a;
+    outline-offset: 2px;
+}
+
+.approve-bouquet-button,
+.request-revision-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 18px;
+    border: 1px solid #80664f;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.approve-bouquet-button {
+    margin-top: 8px;
+    background: #80664f;
+    color: #fff;
+}
+
+.approve-bouquet-button:hover {
+    background: #6b533f;
+}
+
+.request-revision-button {
+    background: #fff;
+    color: #80664f;
+}
+
+.request-revision-button:hover {
+    background: var(--or-cream, #fdf6f0);
+}
+
+.form-error {
+    margin: 0;
+    color: #b42318;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 600px) {
+    .admin-review-image-wrapper {
+        max-width: 100%;
+    }
+
+    .approve-bouquet-button,
+    .request-revision-button {
+        width: 100%;
+    }
+}

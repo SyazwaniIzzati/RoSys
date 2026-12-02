@@ -21,6 +21,12 @@ class BouquetCustomisation extends Model
         'theme_colour_option_id',
         'bouquet_style_option_id',
         'preview_image',
+        'review_image',
+        'admin_comment',
+        'customer_comment',
+        'customisation_status',
+        'reviewed_at',
+        'approved_at',
     ];
 
     public function user(): BelongsTo

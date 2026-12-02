@@ -11,6 +11,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Admin\PaymentSettingsController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Admin\StockController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -77,6 +78,55 @@ Route::middleware('auth')->group(function () {
         return view('admin.settings.index');
     })->name('admin.settings');
 
+    // =========================
+    // Admin Order Management
+    // =========================
+
+    Route::prefix('admin/orders')
+        ->name('admin.orders.')
+        ->group(function () {
+
+            // Display all orders
+            Route::get('/', [
+                AdminOrderController::class,
+                'index',
+            ])->name('index');
+
+            // Verify payment
+            Route::post('/{orderId}/payments/{paymentId}/verify', [
+                AdminOrderController::class,
+                'verifyPayment',
+            ])->name('payments.verify');
+
+            // Reject payment
+            Route::post('/{orderId}/payments/{paymentId}/reject', [
+                AdminOrderController::class,
+                'rejectPayment',
+            ])->name('payments.reject');
+
+            // Update order fulfilment status
+            Route::patch('/{orderId}/status', [
+                AdminOrderController::class,
+                'updateStatus',
+            ])->name('status.update');
+
+            Route::post(
+                '/{orderId}/customisations/{customisationId}/review',
+                [AdminOrderController::class, 'reviewCustomisation']
+            )->name('customisations.review');
+
+            // Approve cancellation request
+            Route::post('/{orderId}/cancellation/approve', [
+                AdminOrderController::class,
+                'approveCancellation',
+            ])->name('cancellation.approve');
+
+            // Reject cancellation request
+            Route::post('/{orderId}/cancellation/reject', [
+                AdminOrderController::class,
+                'rejectCancellation',
+            ])->name('cancellation.reject');
+        });
 
     // =========================
     // Customer
@@ -218,6 +268,22 @@ Route::middleware('auth')->group(function () {
     ])
         ->middleware('verified')
         ->name('orders.cancel');
+
+
+    // Customer bouquet review
+    Route::post(
+        '/my-orders/{orderId}/customisations/{customisationId}/approve',
+        [OrderController::class, 'approveCustomisation']
+    )
+        ->middleware('verified')
+        ->name('orders.customisations.approve');
+
+    Route::post(
+        '/my-orders/{orderId}/customisations/{customisationId}/revision',
+        [OrderController::class, 'requestRevision']
+    )
+        ->middleware('verified')
+        ->name('orders.customisations.revision');
 });
 
 

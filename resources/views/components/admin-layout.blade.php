@@ -5,8 +5,7 @@
 
     $nav = [
         ['Dashboard',      'admin.dashboard',  '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
-        ['Orders',         'admin.orders',     '<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
-        ['Proof Approval', 'admin.proofs',     '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>'],
+        ['Orders',         'admin.orders.index',     '<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
         ['Flowers',        'admin.flowers',    '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'],
         ['Categories',     'admin.categories', '<path d="M4 6h16M4 12h10M4 18h16"/>'],
         ['Customisation', 'admin.customisation.index', '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 20h3v-3"/>'],
@@ -28,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 
-    @vite(['resources/css/admin.css', 'resources/js/app.js', 'resources/css/flowers.css','resources/css/admin-settings.css','resources/css/admin-stock.css',])
+    @vite(['resources/css/admin.css', 'resources/js/app.js', 'resources/css/flowers.css','resources/css/admin-settings.css','resources/css/admin-stock.css','resources/css/admin-order.css',])
 </head>
 <body class="admin-body">
 
