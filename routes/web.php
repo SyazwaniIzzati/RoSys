@@ -185,6 +185,11 @@ Route::middleware('auth')->group(function () {
         ->middleware('verified')
         ->name('checkout.confirmation');
 
+    Route::get('/checkout/{orderId}/receipt', [
+        CheckoutController::class,
+        'downloadReceipt',
+    ])->middleware('verified')->name('checkout.receipt');
+
     // =========================
     // Admin Customisation
     // =========================

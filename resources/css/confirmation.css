@@ -85,71 +85,6 @@
     color: #a2740c;
 }
 
-/* ---------- Progress steps ---------- */
-.oc-steps {
-    display: flex;
-    max-width: 720px;
-    margin: 0 auto 24px;
-    padding: 0;
-    list-style: none;
-}
-
-.oc-step {
-    flex: 1;
-    position: relative;
-    text-align: center;
-    font-size: 12.5px;
-    color: var(--oc-muted);
-}
-
-.oc-step::before {
-    content: '';
-    position: absolute;
-    top: 13px;
-    left: -50%;
-    width: 100%;
-    height: 2px;
-    background: var(--oc-border);
-    z-index: 0;
-}
-
-.oc-step:first-child::before { display: none; }
-
-.oc-dot {
-    position: relative;
-    z-index: 1;
-    width: 28px;
-    height: 28px;
-    margin: 0 auto 8px;
-    border-radius: 50%;
-    background: #fff;
-    border: 2px solid var(--oc-border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--oc-muted);
-}
-
-.oc-step.is-done,
-.oc-step.is-active { color: var(--oc-text); font-weight: 600; }
-
-.oc-step.is-done::before,
-.oc-step.is-active::before { background: var(--oc-olive); }
-
-.oc-step.is-done .oc-dot {
-    background: var(--oc-olive);
-    border-color: var(--oc-olive);
-    color: #fff;
-}
-
-.oc-step.is-active .oc-dot {
-    border-color: var(--oc-olive);
-    color: var(--oc-olive);
-    box-shadow: 0 0 0 4px var(--oc-olive-soft);
-}
-
 /* ---------- Notice banner ---------- */
 .oc-banner {
     display: flex;
@@ -410,4 +345,58 @@
     .oc-info dd { margin-bottom: 10px; }
     .oc-step { font-size: 11px; }
     .oc-meta { border-radius: 16px; }
+}
+.oc-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 30px 0;
+}
+
+.oc-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 12px 22px;
+    border: 1px solid #333;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.oc-download-button {
+    background: #333;
+    color: #fff;
+}
+
+.oc-download-button:hover {
+    background: #555;
+    color: #fff;
+}
+
+.oc-orders-button {
+    background: #fff;
+    color: #333;
+}
+
+.oc-orders-button:hover {
+    background: #f2f2f2;
+    color: #333;
+}
+
+@media (max-width: 480px) {
+    .oc-action-button {
+        width: 100%;
+    }
+
+    .oc-footer {
+        flex-direction: column;
+    }
 }

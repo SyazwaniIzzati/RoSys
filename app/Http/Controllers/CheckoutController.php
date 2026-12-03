@@ -10,11 +10,14 @@ use App\Models\DeliveryPostcode;
 use App\Models\DeliveryZone;
 use App\Models\Flowers;
 use App\Models\CartItems;
+use App\Models\CustomisationOption;
+use App\Models\BouquetCustomisation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Throwable;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CheckoutController extends Controller
 {
@@ -69,8 +72,8 @@ class CheckoutController extends Controller
                 'delivery_zone_id',
                 $deliveryPostcode->delivery_zone_id
             )
-                ->where('is_active', true)
-                ->first()
+            ->where('is_active', true)
+            ->first()
             : null;
 
         if (!$delivery) {
@@ -119,7 +122,6 @@ class CheckoutController extends Controller
                 ->with('error', 'Your cart is empty.');
         }
 
-        // Recalculate the delivery fee on the server.
         $deliveryPostcode = DeliveryPostcode::where(
             'postcode',
             trim($validated['delivery_postcode'])
@@ -130,14 +132,14 @@ class CheckoutController extends Controller
                 'delivery_zone_id',
                 $deliveryPostcode->delivery_zone_id
             )
-                ->where('is_active', true)
-                ->first()
+            ->where('is_active', true)
+            ->first()
             : null;
 
         if (!$delivery) {
             throw ValidationException::withMessages([
                 'delivery_postcode' =>
-                    'This postcode is not in our delivery coverage.',
+                'This postcode is not in our delivery coverage.',
             ]);
         }
 
@@ -157,7 +159,6 @@ class CheckoutController extends Controller
             ->store('payment_proofs', 'public');
 
         try {
-    
             $orderId = (new Orders())->getConnection()->transaction(
                 function () use (
                     $cart,
@@ -169,6 +170,176 @@ class CheckoutController extends Controller
                     $balanceDue,
                     $proofPath
                 ) {
+                    /*
+                     * Deduct stock before creating the order.
+                     * If any stock is insufficient, an exception will
+                     * roll back all stock changes and database inserts.
+                     */
+                    foreach ($cart->items as $item) {
+                        /*
+                         * CASE 1: CUSTOM BOUQUET
+                         */
+                        if ($item->customisation_id) {
+                            $customisation = $item->customisation;
+
+                            if (
+                                !$customisation ||
+                                $customisation->items->isEmpty()
+                            ) {
+                                throw ValidationException::withMessages([
+                                    'stock' =>
+                                    'A custom bouquet has no flower items. Please review your cart.',
+                                ]);
+                            }
+
+                            /*
+                             * Deduct the flowers used in the bouquet.
+                             * Custom bouquet quantities represent stems.
+                             */
+                            foreach ($customisation->items as $bouquetItem) {
+                                $flower = Flowers::where(
+                                    'flower_id',
+                                    $bouquetItem->flower_id
+                                )
+                                    ->lockForUpdate()
+                                    ->firstOrFail();
+
+                                $quantityNeeded = (int) $bouquetItem->quantity;
+
+                                if (
+                                    !$flower->availability ||
+                                    $quantityNeeded < 1 ||
+                                    (int) $flower->stock_quantity < $quantityNeeded
+                                ) {
+                                    throw ValidationException::withMessages([
+                                        'stock' =>
+                                        'Insufficient stock for flower: ' .
+                                            $flower->flower_name .
+                                            '. Please update your cart.',
+                                    ]);
+                                }
+
+                                $flower->stock_quantity =
+                                    (int) $flower->stock_quantity
+                                    - $quantityNeeded;
+
+                                $flower->save();
+                            }
+
+                            /*
+                             * Deduct one wrapping unit and one ribbon unit
+                             * for each custom bouquet that uses them.
+                             */
+                            $materialOptions = [
+                                [
+                                    'option_id' => $customisation->wrap_option_id,
+                                    'type' => 'wrapping',
+                                ],
+                                [
+                                    'option_id' => $customisation->ribbon_option_id,
+                                    'type' => 'ribbon',
+                                ],
+                            ];
+
+                            foreach ($materialOptions as $material) {
+                                if (!$material['option_id']) {
+                                    continue;
+                                }
+
+                                $option = CustomisationOption::where(
+                                    'option_id',
+                                    $material['option_id']
+                                )
+                                    ->lockForUpdate()
+                                    ->firstOrFail();
+
+                                if (
+                                    $option->option_type !== $material['type'] ||
+                                    !$option->availability ||
+                                    (int) $option->stock_quantity < 1
+                                ) {
+                                    throw ValidationException::withMessages([
+                                        'stock' =>
+                                        $option->option_name .
+                                            ' is unavailable or out of stock.',
+                                    ]);
+                                }
+
+                                $option->stock_quantity =
+                                    (int) $option->stock_quantity - 1;
+
+                                $option->save();
+                            }
+
+                            continue;
+                        }
+
+                        /*
+                         * CASE 2: REGULAR FLOWER PURCHASE
+                         */
+                        $flower = Flowers::where(
+                            'flower_id',
+                            $item->flower_id
+                        )
+                            ->lockForUpdate()
+                            ->firstOrFail();
+
+                        $quantity = (int) $item->quantity;
+
+                        if (!$flower->availability || $quantity < 1) {
+                            throw ValidationException::withMessages([
+                                'stock' =>
+                                $flower->flower_name .
+                                    ' is unavailable. Please update your cart.',
+                            ]);
+                        }
+
+                        /*
+                         * A bunch consumes multiple stems.
+                         * A stem purchase consumes one stem per quantity.
+                         */
+                        if ($item->item_type === 'bunch') {
+                            if (
+                                !$flower->bunch_quantity ||
+                                (int) $flower->bunch_quantity < 1
+                            ) {
+                                throw ValidationException::withMessages([
+                                    'stock' =>
+                                    'Bunch purchasing is unavailable for ' .
+                                        $flower->flower_name . '.',
+                                ]);
+                            }
+
+                            $quantityNeeded =
+                                $quantity * (int) $flower->bunch_quantity;
+                        } else {
+                            $quantityNeeded = $quantity;
+                        }
+
+                        if (
+                            (int) $flower->stock_quantity < $quantityNeeded
+                        ) {
+                            throw ValidationException::withMessages([
+                                'stock' =>
+                                'Insufficient stock for ' .
+                                    $flower->flower_name .
+                                    '. Available: ' .
+                                    (int) $flower->stock_quantity .
+                                    ' stems.',
+                            ]);
+                        }
+
+                        $flower->stock_quantity =
+                            (int) $flower->stock_quantity
+                            - $quantityNeeded;
+
+                        $flower->save();
+                    }
+
+                    /*
+                     * Create the order after stock has been validated
+                     * and deducted.
+                     */
                     $order = Orders::create([
                         'user_id' => Auth::id(),
                         'order_date' => now(),
@@ -189,6 +360,9 @@ class CheckoutController extends Controller
                         'balance_amount' => $balanceDue,
                     ]);
 
+                    /*
+                     * Copy cart items into the order.
+                     */
                     foreach ($cart->items as $item) {
                         OrderItem::create([
                             'order_id' => $order->order_id,
@@ -201,6 +375,9 @@ class CheckoutController extends Controller
                         ]);
                     }
 
+                    /*
+                     * Create the payment record.
+                     */
                     Payment::create([
                         'order_id' => $order->order_id,
                         'payment_method' => $paymentMethod,
@@ -212,7 +389,14 @@ class CheckoutController extends Controller
                         'payment_proof' => $proofPath,
                     ]);
 
-                    CartItems::where('cart_id', $cart->cart_id)->delete();
+                    /*
+                     * Clear the customer's cart only after all the
+                     * preceding database operations have succeeded.
+                     */
+                    CartItems::where(
+                        'cart_id',
+                        $cart->cart_id
+                    )->delete();
 
                     return $order->order_id;
                 }
@@ -231,6 +415,64 @@ class CheckoutController extends Controller
                 'success',
                 'Your order has been placed successfully.'
             );
+    }
+
+    public function downloadReceipt($orderId)
+    {
+        // Only allow customers to download their own receipt.
+        $order = Orders::where('order_id', $orderId)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        $items = OrderItem::where('order_id', $order->order_id)
+            ->get();
+
+        $flowers = Flowers::whereIn(
+            'flower_id',
+            $items->pluck('flower_id')->filter()->unique()
+        )
+            ->get()
+            ->keyBy('flower_id');
+
+        $customisations = BouquetCustomisation::whereIn(
+            'customisation_id',
+            $items->pluck('customisation_id')->filter()->unique()
+        )
+            ->get()
+            ->keyBy('customisation_id');
+
+        $deliveryArea = null;
+
+        if ($order->delivery_postcode) {
+            $deliveryPostcode = DeliveryPostcode::where(
+                'postcode',
+                $order->delivery_postcode
+            )->first();
+
+            if ($deliveryPostcode) {
+                $deliveryArea = DeliveryZone::where(
+                    'delivery_zone_id',
+                    $deliveryPostcode->delivery_zone_id
+                )->value('zone_name');
+            }
+        }
+
+        $deliveryFee = (float) ($order->delivery_fee ?? 0);
+        $subtotal = (float) $order->total_amount - $deliveryFee;
+
+        $pdf = Pdf::loadView('checkout.receipt', [
+            'order' => $order,
+            'items' => $items,
+            'flowers' => $flowers,
+            'customisations' => $customisations,
+            'deliveryArea' => $deliveryArea,
+            'subtotal' => $subtotal,
+            'deliveryFee' => $deliveryFee,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download(
+            'rosys-receipt-order-' . $order->order_id . '.pdf'
+        );
     }
 
     public function confirmation($orderId)
