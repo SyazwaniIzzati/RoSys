@@ -331,13 +331,12 @@ class OrderController extends Controller
                 'approved_at' => null,
             ]);
         } catch (\Throwable $exception) {
-            // Remove the newly uploaded file if saving fails.
+        
             Storage::disk('public')->delete($imagePath);
 
             throw $exception;
         }
 
-        // Delete the previous review image only after the update succeeds.
         if (
             $oldReviewImage &&
             $oldReviewImage !== $imagePath
@@ -355,11 +354,9 @@ class OrderController extends Controller
      */
     public function approveCancellation($orderId)
     {
-        // Find the order using Eloquent.
         $order = Orders::where('order_id', $orderId)
             ->firstOrFail();
 
-        // Check whether a cancellation request is pending.
         if ($order->cancellation_status !== 'requested') {
             return back()->withErrors([
                 'cancellation' =>
@@ -367,7 +364,6 @@ class OrderController extends Controller
             ]);
         }
 
-        // Only Pending or Processing orders can be cancelled this way.
         if (! in_array(
             $order->order_status,
             ['Pending', 'Processing'],
@@ -379,7 +375,6 @@ class OrderController extends Controller
             ]);
         }
 
-        // Approve the cancellation and update the order status.
         $order->update([
             'order_status' => 'Cancelled',
             'cancellation_status' => 'approved',
@@ -398,7 +393,6 @@ class OrderController extends Controller
      */
     public function rejectCancellation(Request $request, $orderId)
     {
-        // Validate the admin's rejection explanation.
         $validated = $request->validate([
             'cancellation_admin_comment' => [
                 'required',
@@ -410,11 +404,9 @@ class OrderController extends Controller
             'Please explain why the cancellation request is rejected.',
         ]);
 
-        // Find the order using Eloquent.
         $order = Orders::where('order_id', $orderId)
             ->firstOrFail();
 
-        // Only pending cancellation requests can be rejected.
         if ($order->cancellation_status !== 'requested') {
             return back()->withErrors([
                 'cancellation' =>
@@ -422,7 +414,6 @@ class OrderController extends Controller
             ]);
         }
 
-        // Save the rejection and the admin's explanation.
         $order->update([
             'cancellation_status' => 'rejected',
             'cancellation_admin_comment' =>

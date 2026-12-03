@@ -146,7 +146,7 @@ class CustomisationOptionController extends Controller
         int $stockQuantity,
         bool $requestedAvailability
     ): bool {
-        // These options do not require physical stock.
+        
         if (in_array($optionType, [
             'theme_colour',
             'bouquet_style',
@@ -154,7 +154,6 @@ class CustomisationOptionController extends Controller
             return $requestedAvailability;
         }
 
-        // Wrapping and ribbon require available stock.
         return $stockQuantity > 0;
     }
 
@@ -185,8 +184,7 @@ class CustomisationOptionController extends Controller
     {
         $flowers = Flowers::all();
 
-        // Kategori untuk langkah 1 (pilih kategori dahulu)
-        $categories = Category::orderBy('category_name')->get();   // ganti nama model
+        $categories = Category::orderBy('category_name')->get(); 
 
         $options = CustomisationOption::where('availability', true)
             ->where(function ($query) {

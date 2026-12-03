@@ -14,11 +14,9 @@ class StockController extends Controller
         $search = trim($request->query('search', ''));
         $filter = $request->query('status', 'all');
 
-        // Flower stock
         $flowerQuery = Flowers::query()
             ->orderBy('flower_name');
 
-        // Physical customisation material stock
         $optionQuery = CustomisationOption::query()
             ->whereNotIn('option_type', [
                 'theme_colour',
@@ -27,7 +25,6 @@ class StockController extends Controller
             ->orderBy('option_type')
             ->orderBy('option_name');
 
-        // Search flowers and customisation materials
         if ($search !== '') {
             $flowerQuery->where(
                 'flower_name',
@@ -48,7 +45,6 @@ class StockController extends Controller
             });
         }
 
-        // Filter stock status
         if ($filter === 'low') {
             $flowerQuery->whereBetween('stock_quantity', [1, 5]);
             $optionQuery->whereBetween('stock_quantity', [1, 5]);
@@ -67,8 +63,6 @@ class StockController extends Controller
             ->paginate(10, ['*'], 'materials_page')
             ->withQueryString();
 
-        // Dashboard totals use all stock records,
-        // regardless of the selected search or filter.
         $allFlowers = Flowers::all();
 
         $allOptions = CustomisationOption::query()

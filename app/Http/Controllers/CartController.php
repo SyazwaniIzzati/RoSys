@@ -10,7 +10,6 @@ use App\Models\CustomBouquetItem;
 use App\Models\CustomisationOption;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
@@ -92,7 +91,7 @@ class CartController extends Controller
         ]);
 
         try {
-            DB::transaction(function () use (
+            (new Carts())->getConnection()->transaction(function () use (
                 $validated,
                 $flower,
                 $cart,
@@ -252,14 +251,10 @@ class CartController extends Controller
                 );
             }
 
-            DB::transaction(function () use ($validated, $cart, $previewPath) {
+            (new Carts())->getConnection()->transaction(function () use ($validated, $cart, $previewPath) {
                 $flowerDetails = [];
                 $total = 0;
 
-                /*
-             * Validate flower availability and calculate prices
-             * using database values, not prices from JavaScript.
-             */
                 foreach ($validated['flowers'] as $selected) {
                     $flower = Flowers::where(
                         'flower_id',
@@ -300,10 +295,6 @@ class CartController extends Controller
                     $total += $lineTotal;
                 }
 
-                /*
-             * Validate each selected option's type and availability.
-             * Option prices also come from the database.
-             */
                 $optionFields = [
                     'wrapping_option_id' => 'wrapping',
                     'ribbon_option_id' => 'ribbon',
@@ -366,9 +357,6 @@ class CartController extends Controller
                     'preview_image' => $previewPath,
                 ]);
 
-                /*
-             * Save each flower and its individual stem quantity.
-             */
                 foreach ($flowerDetails as $detail) {
                     CustomBouquetItem::create([
                         'customisation_id' => $customisation->customisation_id,
@@ -379,10 +367,6 @@ class CartController extends Controller
                     ]);
                 }
 
-                /*
-             * Save one cart line for the entire custom bouquet.
-             * No inventory is deducted here.
-             */
                 CartItems::create([
                     'cart_id' => $cart->cart_id,
                     'flower_id' => null,

@@ -147,7 +147,6 @@ class CheckoutController extends Controller
 
         $paymentMethod = $validated['payment_method'];
 
-        // QR: full payment. COD: 50% deposit.
         $amountPaid = $paymentMethod === 'qr'
             ? $grandTotal
             : round($grandTotal * 0.50, 2);
@@ -158,7 +157,7 @@ class CheckoutController extends Controller
             ->store('payment_proofs', 'public');
 
         try {
-            // Use the Eloquent model's connection for the transaction.
+    
             $orderId = (new Orders())->getConnection()->transaction(
                 function () use (
                     $cart,
@@ -213,7 +212,6 @@ class CheckoutController extends Controller
                         'payment_proof' => $proofPath,
                     ]);
 
-                    // Delete cart items only after saving all order records.
                     CartItems::where('cart_id', $cart->cart_id)->delete();
 
                     return $order->order_id;

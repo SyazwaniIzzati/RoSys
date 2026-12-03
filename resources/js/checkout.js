@@ -79,9 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ========================================
 
     function extractPostcode(address) {
-        // Find five-digit numbers in the address.
-        // Use the last match to reduce the chance of selecting a
-        // house/building number instead of the postcode.
+
         const matches = String(address || '').match(/\b\d{5}\b/g);
 
         return matches ? matches[matches.length - 1] : '';
@@ -213,8 +211,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const data = await response.json();
 
-            // Ignore an old response if the customer has changed
-            // their postcode while the request was running.
             if (currentRequest !== requestNumber) return;
 
             if (!response.ok || data.success !== true) {
@@ -295,14 +291,12 @@ document.addEventListener('DOMContentLoaded', function () {
             newAddressInput.required = true;
             newPhoneInput.required = true;
 
-            // Automatically extract postcode from the new address.
             const extracted = extractPostcode(newAddressInput.value);
 
             if (extracted) {
                 postcodeInput.value = extracted;
                 scheduleDeliveryCalculation();
             } else {
-                // Do not use the previous address's postcode.
                 postcodeInput.value = '';
                 scheduleDeliveryCalculation();
 
@@ -320,7 +314,6 @@ document.addEventListener('DOMContentLoaded', function () {
             newAddressInput.required = false;
             newPhoneInput.required = false;
 
-            // Get postcode from the saved profile address.
             const extracted = extractPostcode(profileAddress);
 
             postcodeInput.value = extracted;
@@ -341,13 +334,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const extracted = extractPostcode(newAddressInput.value);
 
-        // Automatically update when the address contains a postcode.
         if (extracted) {
             postcodeInput.value = extracted;
             scheduleDeliveryCalculation();
         } else {
-            // Clear a previously extracted postcode so an old postcode
-            // cannot be used with a different address.
             postcodeInput.value = '';
             scheduleDeliveryCalculation();
 
@@ -371,10 +361,8 @@ document.addEventListener('DOMContentLoaded', function () {
         radio.addEventListener('change', updateAddressChoice);
     });
 
-    // Manual postcode entry remains available.
     postcodeInput.addEventListener('input', function () {
-        // Only calculate when the user is entering a new postcode
-        // manually, or when the postcode is already complete.
+
         scheduleDeliveryCalculation();
     });
 

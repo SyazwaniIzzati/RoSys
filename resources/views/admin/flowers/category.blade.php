@@ -156,10 +156,8 @@
 
     </div>
 
-    {{-- Create Flower Modal --}}
     <x-admin.flowers.create-modal :category="$category" />
 
-    {{-- Edit & Delete Modals --}}
     @foreach ($flowers as $flower)
 
     <x-admin.flowers.edit-modal

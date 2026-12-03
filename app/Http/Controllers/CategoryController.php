@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Storage;
 
 class CategoryController extends Controller
 {
-    // Display admin category list
     public function index()
     {
         $categories = Category::orderBy('category_name')->get();
@@ -16,7 +15,6 @@ class CategoryController extends Controller
         return view('admin.categories.index', compact('categories'));
     }
 
-    // Display categories for customer
     public function customerIndex()
     {
         $categories = Category::orderBy('category_name')->get();
@@ -24,7 +22,6 @@ class CategoryController extends Controller
         return view('dashboard', compact('categories'));
     }
 
-    // Store new category
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -33,7 +30,6 @@ class CategoryController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
-        // Upload category image
         if ($request->hasFile('image')) {
             $validated['image'] = $request
                 ->file('image')
@@ -47,7 +43,6 @@ class CategoryController extends Controller
             ->with('success', 'Category created successfully.');
     }
 
-    // Update category
     public function update(Request $request, Category $category)
     {
         $validated = $request->validate([
@@ -56,10 +51,8 @@ class CategoryController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
-        // Upload new category image
         if ($request->hasFile('image')) {
 
-            // Delete old image
             if ($category->image) {
                 Storage::disk('public')->delete($category->image);
             }
@@ -76,10 +69,8 @@ class CategoryController extends Controller
             ->with('success', 'Category updated successfully.');
     }
 
-    // Delete category
     public function destroy(Category $category)
     {
-        // Delete category image
         if ($category->image) {
             Storage::disk('public')->delete($category->image);
         }

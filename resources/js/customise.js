@@ -606,7 +606,6 @@ document.addEventListener("DOMContentLoaded", () => {
             step.classList.toggle("completed", index < currentStep);
         });
 
-        // Keep Back button visible on every step
         if (prevBtn) {
             prevBtn.hidden = false;
             prevBtn.disabled = currentStep === 0;
@@ -695,7 +694,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 imageInput.files = transfer.files;
             }
 
-            // Remove fields created by any previous attempt.
             $$('input[data-generated="true"]', form).forEach((input) =>
                 input.remove(),
             );

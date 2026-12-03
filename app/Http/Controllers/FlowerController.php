@@ -95,18 +95,14 @@ class FlowerController extends Controller
 
     public function destroy(Flowers $flower)
     {
-        // Save the category ID before deleting the flower
         $categoryId = $flower->category_id;
 
-        // Delete the flower image from storage
         if ($flower->image) {
             Storage::disk('public')->delete($flower->image);
         }
 
-        // Delete the flower record
         $flower->delete();
 
-        // Redirect back to the same category
         return redirect()
             ->route('admin.flowers.category', [
                 'categoryId' => $categoryId
@@ -142,7 +138,6 @@ class FlowerController extends Controller
                 break;
         }
 
-        // Pagination: display 10 flowers per page
         $flowers = $flowers->paginate(10)->withQueryString();
 
         $activeCategory = null;
@@ -155,8 +150,6 @@ class FlowerController extends Controller
         ));
     }
 
-
-    // Customer: display flowers in a selected category
     public function customerCategory(Request $request, $categoryId)
     {
         $activeCategory = Category::findOrFail($categoryId);
@@ -187,7 +180,6 @@ class FlowerController extends Controller
                 break;
         }
 
-        // Pagination: display 10 flowers per page
         $flowers = $flowers->paginate(10)->withQueryString();
 
         return view('flowers.index', compact(

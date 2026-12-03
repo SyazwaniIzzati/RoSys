@@ -220,12 +220,10 @@ class OrderController extends Controller
             'The cancellation reason cannot exceed 2000 characters.',
         ]);
 
-        // Find the order belonging to the logged-in customer.
         $order = Orders::where('order_id', $orderId)
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        // Only allow cancellation requests for eligible orders.
         if (! in_array(
             $order->order_status,
             ['Pending', 'Processing'],
@@ -237,7 +235,6 @@ class OrderController extends Controller
             ]);
         }
 
-        // Prevent duplicate requests or requests for cancelled orders.
         if (in_array(
             $order->cancellation_status ?? 'none',
             ['requested', 'approved'],
@@ -249,7 +246,6 @@ class OrderController extends Controller
             ]);
         }
 
-        // Save the cancellation request using Eloquent.
         $order->update([
             'cancellation_status' => 'requested',
             'cancellation_reason' => $validated['cancellation_reason'],
